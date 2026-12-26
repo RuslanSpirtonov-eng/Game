@@ -83,7 +83,7 @@
         allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock"
         allowfullscreen title="Сюрприз"></iframe>
     </div>
-    <button class="btn" id="btn-next" style="margin-top:16px">Дальше →</button>
+    <button class="btn" id="btn-next" style="margin-top:14px">Дальше →</button>
   </section>
 
   <!-- ЭКРАН 4: после видео -->
@@ -94,6 +94,7 @@
     </div>
   </section>
 
+<script src="https://vk.com/js/api/videoplayer.js"></script>
 <script>
 (function(){
   var ended = false, fallback = null;
@@ -115,16 +116,12 @@
     if (ended) return;
     ended = true;
     if (fallback) clearTimeout(fallback);
+    // Глушим плеер, чтобы ВК не включил следующее видео
+    var f = document.getElementById('vkplayer');
+    try { f.setAttribute('src', 'about:blank'); f.removeAttribute('src'); } catch(_) {}
+    f.remove();
     show('final');
   }
-  window.addEventListener('message', function(e){
-    var d = e.data;
-    if (typeof d === 'string') { try { d = JSON.parse(d); } catch(_) { return; } }
-    if (!d) return;
-    var ev = d.event || '';
-    var st = d.status || '';
-    if (ev === 'videoplayer_end' || ev === 'ended' || st === 'ended' || st === 'end') endVideo();
-  });
   document.getElementById('btn-correct').addEventListener('click', correctAnswer);
   document.getElementById('btn-next').addEventListener('click', endVideo);
   document.getElementById('btn-wrong').addEventListener('click', function(){
@@ -136,6 +133,28 @@
     p.textContent = 'Не угадал! Попробуй ещё раз 😉';
     var sub = q.querySelector('.sub');
     sub.parentNode.insertBefore(p, sub.nextSibling);
+  });
+
+  // Официальное API плеера ВК: подписка на событие "ended"
+  function initApi(){
+    try {
+      if (window.VK && VK.VideoPlayer) {
+        var player = VK.VideoPlayer(document.getElementById('vkplayer'));
+        player.on('ended', endVideo);
+      }
+    } catch(_) {}
+  }
+  if (document.readyState === 'complete') { initApi(); }
+  else { window.addEventListener('load', initApi); }
+
+  // Резервный путь: ловим "конец" прямо в сообщениях плеера
+  window.addEventListener('message', function(e){
+    var d = e.data, s = '';
+    if (typeof d === 'string') s = d;
+    else { try { s = JSON.stringify(d); } catch(_) { return; } }
+    s = (s || '').toLowerCase();
+    if (!s || s.indexOf('video') === -1 && s.indexOf('player') === -1) return;
+    if (/"?event"?\s*:\s*"?[a-z_]*end[a-z_]*"?/.test(s)) endVideo();
   });
 })();
 </script>
