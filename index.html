@@ -83,8 +83,7 @@
         allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock"
         allowfullscreen title="Сюрприз"></iframe>
     </div>
-    <button class="btn" id="btn-next" style="margin-top:14px">Дальше →</button>
-    <p class="note" style="margin-top:12px">Если плеер не загрузился — видео, скорее всего, закрыто для встраивания. Открой настройки видео в ВК и включи «Разрешить встраивание».</p>
+    <button class="btn" id="btn-next" style="margin-top:16px">Дальше →</button>
   </section>
 
   <!-- ЭКРАН 4: после видео -->
@@ -119,21 +118,15 @@
     show('final');
   }
   window.addEventListener('message', function(e){
-    var d = e.data, str = '';
-    if (typeof d === 'string') { str = d; try { d = JSON.parse(d); } catch(_) { d = null; } }
-    else if (d && typeof d === 'object') { try { str = JSON.stringify(d); } catch(_) { str = ''; } }
-    var hit = false;
-    if (d) {
-      var vals = [d.event, d.type, d.act, d.status, d.name];
-      for (var i = 0; i < vals.length; i++) {
-        if (typeof vals[i] === 'string' && vals[i].toLowerCase().indexOf('end') !== -1) { hit = true; break; }
-      }
-    }
-    if (!hit && str && (str.indexOf('videoplayer_end') !== -1 || str.indexOf('"event":"end"') !== -1)) hit = true;
-    if (hit) endVideo();
+    var d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch(_) { return; } }
+    if (!d) return;
+    var ev = d.event || '';
+    var st = d.status || '';
+    if (ev === 'videoplayer_end' || ev === 'ended' || st === 'ended' || st === 'end') endVideo();
   });
-  document.getElementById('btn-next').addEventListener('click', endVideo);
   document.getElementById('btn-correct').addEventListener('click', correctAnswer);
+  document.getElementById('btn-next').addEventListener('click', endVideo);
   document.getElementById('btn-wrong').addEventListener('click', function(){
     var q = document.getElementById('quiz');
     if (q.querySelector('.oops')) q.querySelector('.oops').remove();
