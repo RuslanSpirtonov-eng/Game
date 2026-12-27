@@ -5,156 +5,165 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Каким был 2026 год?</title>
 <style>
-  :root{
-    --teal:#14b8a6; --teal-dark:#0f766e; --teal-deep:#134e4a;
-    --bg:#062b28; --card:#0d3f3a; --light:#ecfdf8; --gold:#fbbf24;
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PT Sans", Arial, sans-serif;
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 10%, #ffe9e6 0%, #fff7f2 45%, #fdeade 100%);
+    color: #6b1622;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
   }
-  *{box-sizing:border-box; margin:0; padding:0}
-  body{
-    min-height:100vh; font-family:"PT Sans", Arial, sans-serif;
-    background:radial-gradient(1200px 700px at 20% -10%, #0f5a52 0%, var(--bg) 60%);
-    color:var(--light); display:flex; align-items:center; justify-content:center;
-    padding:24px 16px;
+  .page { width: 100%; max-width: 560px; }
+  .screen { display: none; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 28px 8px; }
+  .screen.show { display: flex; animation: fadein .5s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: clamp(26px, 7vw, 38px); line-height: 1.2; }
+  h2 { font-size: clamp(22px, 6vw, 30px); line-height: 1.25; }
+  .sub { font-size: 19px; opacity: .85; }
+  .hearts { font-size: 20px; letter-spacing: 8px; }
+  .btn {
+    font-family: inherit;
+    font-size: 20px;
+    padding: 14px 34px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #c2233c, #8b1e2d);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(139, 30, 45, .28);
+    transition: transform .15s ease, box-shadow .15s ease, opacity .15s;
   }
-  .screen{display:none; width:100%; max-width:420px; text-align:center}
-  .screen.active{display:block; animation:pop .45s ease}
-  @keyframes pop{from{opacity:0; transform:scale(.94)} to{opacity:1; transform:scale(1)}}
-  .hearts{font-size:28px; letter-spacing:8px; margin-bottom:14px}
-  h1{font-size:26px; line-height:1.3; margin-bottom:10px}
-  .sub{font-size:16px; color:#bdeee4; margin-bottom:26px}
-  .btn{
-    display:block; width:100%; padding:18px 16px; margin:0 0 14px;
-    font-size:19px; font-weight:bold; color:#fff; cursor:pointer;
-    border:none; border-radius:16px;
-    background:linear-gradient(135deg, var(--teal), var(--teal-dark));
-    box-shadow:0 6px 0 var(--teal-deep);
-    transition:transform .12s ease, box-shadow .12s ease, filter .2s ease;
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(139, 30, 45, .34); }
+  .btn:active { transform: translateY(0); }
+  .btn:focus-visible { outline: 3px solid #6b1622; outline-offset: 3px; }
+  .btn[disabled] { opacity: .55; cursor: default; transform: none; box-shadow: none; }
+  .btn.secondary { background: linear-gradient(135deg, #2e7d4f, #1f5c38); box-shadow: 0 6px 18px rgba(31, 92, 56, .28); }
+  .loader { font-size: 19px; opacity: .8; animation: pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
+  .now { font-size: 16px; min-height: 22px; color: #8b1e2d; }
+  .warn { font-size: 15px; color: #a8452c; background: #fff0e6; border-radius: 12px; padding: 10px 14px; }
+  @media (prefers-reduced-motion: reduce) {
+    .screen.show, .loader { animation: none; }
+    .btn { transition: none; }
   }
-  .btn:hover{filter:brightness(1.08)}
-  .btn:active{transform:translateY(4px); box-shadow:0 2px 0 var(--teal-deep)}
-  .btn:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
-  .btn.secondary{background:linear-gradient(135deg,#334155,#1e293b); box-shadow:0 6px 0 #0f172a}
-  .big{font-size:34px; font-weight:bold; color:var(--gold); margin:8px 0 6px}
-  .note{font-size:16px; color:#bdeee4}
-  .frame-wrap{
-    position:relative; width:100%; aspect-ratio:16/9;
-    border-radius:16px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.45);
-    background:#000;
-  }
-  iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
-  .final-card{
-    background:var(--card); border:2px solid var(--teal); border-radius:20px;
-    padding:28px 20px; margin-top:8px;
-  }
-  .final-card .heart{font-size:44px; display:block; margin-bottom:10px}
-  .final-card p{font-size:20px; font-weight:bold; line-height:1.4}
-  .deco{position:fixed; font-size:22px; opacity:.35; pointer-events:none}
-  .deco.d1{top:6%; left:8%} .deco.d2{bottom:10%; right:9%} .deco.d3{top:14%; right:12%}
-  @media (prefers-reduced-motion: reduce){*{animation:none !important; transition:none !important}}
 </style>
 </head>
 <body>
-  <div class="deco d1">❤</div>
-  <div class="deco d2">💚</div>
-  <div class="deco d3">❤</div>
+<div class="page">
 
-  <!-- ЭКРАН 1: вопрос -->
-  <section class="screen active" id="quiz">
-    <div class="hearts">❤ ❤ ❤</div>
+  <section id="q" class="screen show">
     <h1>Каким был 2026 год?</h1>
     <p class="sub">Выбери ответ и узнай сюрприз 🎄</p>
-    <button class="btn" id="btn-correct">Прекрасным ✨</button>
-    <button class="btn secondary" id="btn-wrong">Не очень 😕</button>
-  </section>
-
-  <!-- ЭКРАН 2: верно -->
-  <section class="screen" id="correct">
     <div class="hearts">❤ ❤ ❤</div>
-    <p class="big">Верно! ❤</p>
-    <p class="note">Показываю сюрприз…</p>
+    <button class="btn" id="btn-good">Прекрасным ✨</button>
+    <button class="btn secondary" id="btn-bad">Не очень 😕</button>
   </section>
 
-  <!-- ЭКРАН 3: видео -->
-  <section class="screen" id="player">
-    <h1>Твой сюрприз 🎁</h1>
-    <div class="frame-wrap">
-      <iframe id="vkplayer"
-        src="https://vk.com/video_ext.php?oid=245000561&amp;id=456239164&amp;hd=2&amp;autoplay=1&amp;js_api=1"
-        allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock"
-        allowfullscreen title="Сюрприз"></iframe>
-    </div>
-    <button class="btn" id="btn-next" style="margin-top:14px">Дальше →</button>
+  <section id="yes" class="screen">
+    <h2>Верно! ❤</h2>
+    <p class="loader" id="loading">Показываю сюрприз…</p>
   </section>
 
-  <!-- ЭКРАН 4: после видео -->
-  <section class="screen" id="final">
-    <div class="final-card">
-      <span class="heart">❤</span>
-      <p>А теперь смотри, что в коробке ❤</p>
-    </div>
+  <section id="gift" class="screen">
+    <h2>Твой сюрприз 🎁</h2>
+    <button class="btn" id="btn-gift">Дальше →</button>
   </section>
 
-<script src="https://vk.com/js/api/videoplayer.js"></script>
+  <section id="box" class="screen">
+    <h2>А теперь смотри, что в коробке ❤</h2>
+    <button class="btn" id="btn-play">Дальше</button>
+    <p class="now" id="now"></p>
+    <p class="warn" id="warn" style="display:none;"></p>
+  </section>
+
+</div>
 <script>
-(function(){
-  var ended = false, fallback = null;
-  function show(id){
-    var screens = document.querySelectorAll('.screen');
-    for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
-    document.getElementById(id).classList.add('active');
+(function () {
+  var show = function (id) {
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('show'); });
+    document.getElementById(id).classList.add('show');
     window.scrollTo(0, 0);
-  }
-  function correctAnswer(){
-    show('correct');
-    setTimeout(function(){ show('player'); startFallback(); }, 1500);
-  }
-  function startFallback(){
-    if (fallback) clearTimeout(fallback);
-    fallback = setTimeout(endVideo, 300000);
-  }
-  function endVideo(){
-    if (ended) return;
-    ended = true;
-    if (fallback) clearTimeout(fallback);
-    // Глушим плеер, чтобы ВК не включил следующее видео
-    var f = document.getElementById('vkplayer');
-    try { f.setAttribute('src', 'about:blank'); f.removeAttribute('src'); } catch(_) {}
-    f.remove();
-    show('final');
-  }
-  document.getElementById('btn-correct').addEventListener('click', correctAnswer);
-  document.getElementById('btn-next').addEventListener('click', endVideo);
-  document.getElementById('btn-wrong').addEventListener('click', function(){
-    var q = document.getElementById('quiz');
-    if (q.querySelector('.oops')) q.querySelector('.oops').remove();
-    var p = document.createElement('p');
-    p.className = 'oops';
-    p.style.cssText = 'color:#fca5a5;font-size:18px;font-weight:bold;margin:-10px 0 14px';
-    p.textContent = 'Не угадал! Попробуй ещё раз 😉';
-    var sub = q.querySelector('.sub');
-    sub.parentNode.insertBefore(p, sub.nextSibling);
+  };
+
+  var startQuiz = function () {
+    show('yes');
+    setTimeout(function () { show('gift'); }, 1800);
+  };
+  document.getElementById('btn-good').addEventListener('click', startQuiz);
+  document.getElementById('btn-bad').addEventListener('click', startQuiz);
+  document.getElementById('btn-gift').addEventListener('click', function () { show('box'); });
+
+  // Плейлист: файлы лежат рядом с index.html в репозитории
+  var tracks = [
+    { src: 'dinastiya.mp3',  name: 'dinastiya', start: 57, end: 67 },
+    { src: 'vredno.mp3',     name: 'vredno',    start: 0,  end: 22 },
+    { src: 'tak_pokhui.mp3', name: 'tak pokhui', start: 10, end: null }
+  ];
+
+  var idx = -1;
+  var needSeek = false;
+  var audio = new Audio();
+  audio.preload = 'auto';
+  var nowEl = document.getElementById('now');
+  var warnEl = document.getElementById('warn');
+  var playBtn = document.getElementById('btn-play');
+
+  var fmt = function (t) {
+    var m = Math.floor(t / 60), s = Math.round(t % 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+
+  audio.addEventListener('loadedmetadata', function () {
+    if (needSeek) {
+      try { audio.currentTime = tracks[idx].start; } catch (e) {}
+      needSeek = false;
+    }
   });
 
-  // Официальное API плеера ВК: подписка на событие "ended"
-  function initApi(){
-    try {
-      if (window.VK && VK.VideoPlayer) {
-        var player = VK.VideoPlayer(document.getElementById('vkplayer'));
-        player.on('ended', endVideo);
-      }
-    } catch(_) {}
-  }
-  if (document.readyState === 'complete') { initApi(); }
-  else { window.addEventListener('load', initApi); }
+  audio.addEventListener('timeupdate', function () {
+    if (idx < 0) return;
+    var t = tracks[idx];
+    if (t.end !== null && audio.currentTime >= t.end) { next(); }
+  });
 
-  // Резервный путь: ловим "конец" прямо в сообщениях плеера
-  window.addEventListener('message', function(e){
-    var d = e.data, s = '';
-    if (typeof d === 'string') s = d;
-    else { try { s = JSON.stringify(d); } catch(_) { return; } }
-    s = (s || '').toLowerCase();
-    if (!s || s.indexOf('video') === -1 && s.indexOf('player') === -1) return;
-    if (/"?event"?\s*:\s*"?[a-z_]*end[a-z_]*"?/.test(s)) endVideo();
+  audio.addEventListener('ended', function () { next(); });
+
+  audio.addEventListener('error', function () {
+    if (idx < 0) return;
+    warnEl.style.display = 'block';
+    warnEl.textContent = 'Не нашёлся файл ' + tracks[idx].src + ' — загрузи его рядом с index.html в репозиторий (имя файла должно совпадать до буквы).';
+    nowEl.textContent = '';
+    playBtn.disabled = false;
+    playBtn.textContent = 'Ещё раз';
+  });
+
+  function next() {
+    if (idx >= 0) { audio.pause(); }
+    idx++;
+    if (idx >= tracks.length) {
+      nowEl.textContent = 'Все песни сыграли ❤';
+      playBtn.disabled = true;
+      return;
+    }
+    var t = tracks[idx];
+    var endTxt = t.end === null ? 'конец' : fmt(t.end);
+    nowEl.textContent = '▶ ' + t.name + ' (' + fmt(t.start) + '–' + endTxt + ')';
+    needSeek = true;
+    warnEl.style.display = 'none';
+    audio.src = t.src;
+    audio.play().catch(function (e) {
+      warnEl.style.display = 'block';
+      warnEl.textContent = 'Браузер не начал воспроизведение: ' + e.message;
+      playBtn.disabled = false;
+    });
+  }
+
+  playBtn.addEventListener('click', function () {
+    playBtn.disabled = true;
+    idx = -1;
+    next();
   });
 })();
 </script>
