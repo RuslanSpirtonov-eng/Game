@@ -44,6 +44,16 @@
   @keyframes pulse { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
   .now { font-size: 16px; min-height: 22px; color: #8b1e2d; }
   .warn { font-size: 15px; color: #a8452c; background: #fff0e6; border-radius: 12px; padding: 10px 14px; }
+  .vkwrap {
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(139, 30, 45, .18);
+    background: #2b1a1e;
+  }
+  .vkwrap iframe { width: 100%; height: 100%; border: 0; display: block; }
   @media (prefers-reduced-motion: reduce) {
     .screen.show, .loader { animation: none; }
     .btn { transition: none; }
@@ -66,11 +76,19 @@
     <p class="loader" id="loading">Показываю сюрприз…</p>
   </section>
 
+  <!-- Экран с видео: под роликом только кнопка "Дальше" -->
   <section id="gift" class="screen">
     <h2>Твой сюрприз 🎁</h2>
-    <button class="btn" id="btn-gift">Дальше →</button>
+    <div class="vkwrap">
+      <iframe src="https://vkvideo.ru/video_ext.php?oid=245000561&id=456239164&hd=2&js=1"
+              allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock;"
+              allowfullscreen frameborder="0"
+              title="Видео ВКонтакте"></iframe>
+    </div>
+    <button class="btn" id="btn-gift">Дальше</button>
   </section>
 
+  <!-- Экран с коробкой: надпись и вторая кнопка "Дальше" с музыкой -->
   <section id="box" class="screen">
     <h2>А теперь смотри, что в коробке ❤</h2>
     <button class="btn" id="btn-play">Дальше</button>
@@ -87,12 +105,26 @@
     window.scrollTo(0, 0);
   };
 
+  var goodOnly = true;
+
   var startQuiz = function () {
+    goodOnly = true;
     show('yes');
     setTimeout(function () { show('gift'); }, 1800);
   };
   document.getElementById('btn-good').addEventListener('click', startQuiz);
-  document.getElementById('btn-bad').addEventListener('click', startQuiz);
+  document.getElementById('btn-bad').addEventListener('click', function () {
+    goodOnly = false;
+    var q = document.getElementById('q');
+    q.style.animation = 'none';
+    void q.offsetWidth;
+    q.style.animation = 'shake .4s ease';
+    setTimeout(function () { q.style.animation = ''; }, 420);
+    var bad = document.getElementById('btn-bad');
+    bad.textContent = 'Неверно 😕 Попробуй ещё раз!';
+    setTimeout(function () { bad.textContent = 'Не очень 😕'; }, 2000);
+  });
+
   document.getElementById('btn-gift').addEventListener('click', function () { show('box'); });
 
   // Плейлист: файлы лежат рядом с index.html в репозитории
@@ -165,6 +197,11 @@
     idx = -1;
     next();
   });
+
+  // Встряска для неверного ответа
+  var st = document.createElement('style');
+  st.textContent = '@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }';
+  document.head.appendChild(st);
 })();
 </script>
 </body>
